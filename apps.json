@@ -1,0 +1,15 @@
+{
+  "brand": "DVD Vault",
+  "description": "Aplicații iOS distribuite prin instalare OTA.",
+  "items": [
+    {
+      "name": "DVD Panel",
+      "tag": "DEMO",
+      "version": "1.0",
+      "size": "",
+      "notes": "Pregătit pentru release. Publică un IPA semnat cu profilul de provisioning necesar și atașează-l la release-ul repository-ului dvdxpanel.ipa cu numele DVDPanelDemo.ipa.",
+      "manifestUrl": "https://samirboss1512-sudo.github.io/dvd-vault/dvd-studio.plist",
+      "releaseUrl": "https://github.com/samirboss1512-sudo/dvdxpanel.ipa/releases/latest/download/DVDPanelDemo.ipa"
+    }
+  ]
+}

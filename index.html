@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <title>DVD Vault</title>
+  <style>
+    :root { color-scheme: dark; --bg: #090b16; --panel: #15192a; --line: #ffffff1a; --text: #f5f6ff; --muted: #a4abc2; --accent: #9b70ff; --cyan: #45d7e8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 15% 0%, #48217a66, transparent 38%), radial-gradient(ellipse at 90% 30%, #08768744, transparent 36%), var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { width: min(760px, 100%); margin: 0 auto; padding: 28px 18px 56px; }
+    header, .app-card { border: 1px solid var(--line); background: #15192acc; backdrop-filter: blur(14px); border-radius: 22px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; margin-bottom: 20px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 1.35rem; letter-spacing: .02em; }
+    .subtitle, .meta, .note { color: var(--muted); }
+    .subtitle { margin-top: 4px; font-size: .9rem; }
+    .badge { flex: 0 0 auto; border: 1px solid #45d7e855; color: var(--cyan); border-radius: 999px; padding: 6px 11px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; }
+    #status { color: var(--muted); margin: 0 2px 12px; font-size: .9rem; }
+    .app-card { padding: 20px; }
+    .app-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    h2 { font-size: 1.12rem; }
+    .tag { border: 1px solid #9b70ff66; color: #d3c3ff; border-radius: 999px; padding: 3px 9px; font-size: .68rem; font-weight: 700; }
+    .meta { margin-top: 5px; font-size: .85rem; }
+    .note { margin-top: 14px; font-size: .92rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    a { color: inherit; text-decoration: none; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 13px; font-weight: 700; }
+    .install { color: #fff; background: linear-gradient(120deg, #7d4be5, #347eac); }
+    .release { border: 1px solid var(--line); background: #ffffff0a; }
+    footer { color: var(--muted); font-size: .8rem; margin: 20px 2px 0; }
+    @media (max-width: 480px) { header { align-items: flex-start; flex-direction: column; } .actions > a { flex: 1 1 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1 id="brand">DVD Vault</h1>
+        <p class="subtitle" id="description">Aplicații iOS distribuite prin instalare OTA.</p>
+      </div>
+      <span class="badge">RELEASES ONLY</span>
+    </header>
+    <p id="status" role="status">Se încarcă catalogul…</p>
+    <section id="apps" aria-live="polite"></section>
+    <footer>Instalarea OTA necesită un IPA semnat corespunzător și un profil de provisioning valid pentru dispozitiv.</footer>
+  </main>
+  <script>
+    const status = document.querySelector('#status');
+    const appList = document.querySelector('#apps');
+
+    function addText(parent, tag, className, value) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = value || '';
+      parent.append(element);
+      return element;
+    }
+
+    function renderApp(app) {
+      const card = document.createElement('article');
+      card.className = 'app-card';
+      const heading = document.createElement('div');
+      heading.className = 'app-heading';
+      addText(heading, 'h2', '', app.name);
+      addText(heading, 'span', 'tag', app.tag || 'APP');
+      card.append(heading);
+      addText(card, 'p', 'meta', `Versiunea ${app.version || '—'}${app.size ? ` · ${app.size}` : ''}`);
+      addText(card, 'p', 'note', app.notes);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const install = document.createElement('a');
+      install.className = 'button install';
+      install.href = `itms-services://?action=download-manifest&url=${encodeURIComponent(app.manifestUrl)}`;
+      install.textContent = 'Instalează OTA';
+      actions.append(install);
+      const release = document.createElement('a');
+      release.className = 'button release';
+      release.href = app.releaseUrl;
+      release.target = '_blank';
+      release.rel = 'noopener noreferrer';
+      release.textContent = 'Vezi release-ul';
+      actions.append(release);
+      card.append(actions);
+      return card;
+    }
+
+    async function loadCatalog() {
+      try {
+        const response = await fetch('./apps.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Catalogul a răspuns cu HTTP ${response.status}`);
+        const catalog = await response.json();
+        document.title = catalog.brand || 'DVD Vault';
+        document.querySelector('#brand').textContent = catalog.brand || 'DVD Vault';
+        document.querySelector('#description').textContent = catalog.description || '';
+        appList.replaceChildren(...(catalog.items || []).map(renderApp));
+        status.textContent = catalog.items?.length ? 'Aplicații disponibile' : 'Nu există aplicații în catalog.';
+      } catch (error) {
+        console.error('Nu s-a putut încărca apps.json:', error);
+        status.textContent = 'Catalogul nu s-a putut încărca. Verifică apps.json și configurarea GitHub Pages.';
+      }
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>
