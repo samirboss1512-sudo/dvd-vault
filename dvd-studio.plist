@@ -11,7 +11,7 @@
           <key>kind</key>
           <string>software-package</string>
           <key>url</key>
-          <string>https://github.com/samirboss1512-sudo/dvdxpanel.ipa/releases/latest/download/DVDPanelDemo.ipa</string>
+          <string>https://github.com/samirboss1512-sudo/dvdxpanel.ipa/releases/download/v1.0/DVDPanelDemo.ipa</string>
         </dict>
       </array>
       <key>metadata</key>
@@ -19,7 +19,7 @@
         <key>bundle-identifier</key>
         <string>dev.samirboss1512.DVDPanelDemo</string>
         <key>bundle-version</key>
-        <string>1</string>
+        <string>1.0</string>
         <key>kind</key>
         <string>software</string>
         <key>title</key>
